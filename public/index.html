@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Consent-led career discovery, application preparation, and tracking." />
+    <title>Career Agent</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#overview" aria-label="Career Agent home"><span>✦</span> Career Agent</a>
+        <p class="tagline">Relevant roles. Truthful applications. Your control.</p>
+        <nav aria-label="Primary navigation">
+          <a class="nav-link active" href="#overview" data-view="overview">Overview</a>
+          <a class="nav-link" href="#jobs" data-view="jobs">Jobs <span id="jobs-count" class="count">0</span></a>
+          <a class="nav-link" href="#applications" data-view="applications">Applications <span id="apps-count" class="count">0</span></a>
+          <a class="nav-link" href="#profile" data-view="profile">Profile</a>
+        </nav>
+        <div class="sidebar-note"><strong>Human-controlled by design</strong><br />Nothing is submitted or emailed without a job-specific approval.</div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div><span class="eyebrow">CAREER WORKSPACE</span><h1 id="page-title">Overview</h1></div>
+          <button class="button button-primary" id="upload-trigger">Upload resume</button>
+          <input id="resume-file" type="file" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown" hidden />
+        </header>
+
+        <section id="overview" class="view active">
+          <div id="empty-onboarding" class="onboarding-card">
+            <div class="onboarding-art">⌁</div>
+            <div><span class="eyebrow">START HERE</span><h2>Build your career profile from your resume</h2><p>Upload a PDF, DOCX, TXT, or Markdown resume. We extract a reviewable draft; nothing is assumed or sent anywhere.</p><button class="button button-primary" data-upload>Choose resume</button></div>
+          </div>
+          <div id="overview-content" hidden>
+            <section class="stats-grid" aria-label="Career activity">
+              <article class="stat-card"><span>Verified jobs</span><strong id="stat-jobs">0</strong><small>from live approved feeds</small></article>
+              <article class="stat-card"><span>Strong matches</span><strong id="stat-strong">0</strong><small>transparent score ≥ 80</small></article>
+              <article class="stat-card"><span>Selected</span><strong id="stat-selected">0</strong><small>ready to prepare</small></article>
+              <article class="stat-card"><span>Applications</span><strong id="stat-apps">0</strong><small>tracked end-to-end</small></article>
+            </section>
+            <div class="two-column">
+              <section class="panel"><div class="panel-head"><div><span class="eyebrow">YOUR PROFILE</span><h2 id="overview-name">Candidate profile</h2></div><button class="button button-quiet" data-view-link="profile">Review profile</button></div><p id="overview-summary" class="muted"></p><div id="profile-warnings" class="warnings"></div><div id="overview-skills" class="chips"></div></section>
+              <section class="panel discover-panel"><span class="eyebrow">LIVE DISCOVERY</span><h2>Find current matching jobs</h2><p class="muted">Start with an automatic current remote-job search based on your confirmed target role. You can also add an employer’s public ATS board for direct official listings.</p><div class="discover-actions"><button id="automatic-discovery" class="button button-primary" type="button">Find matching remote jobs</button><span id="auto-discovery-label" class="field-help"></span></div><form id="discovery-form" class="discover-form"><select id="provider" aria-label="Job board provider"><option value="greenhouse">Greenhouse</option><option value="lever">Lever</option><option value="ashby">Ashby</option><option value="jobicy">Jobicy remote jobs</option></select><input id="board" required placeholder="Public ATS board identifier" aria-label="Source identifier or search term" /><button class="button button-quiet" type="submit">Add source</button></form><p class="field-help">For Greenhouse, Lever, and Ashby, enter an identifier from an employer careers URL—never credentials. Jobicy uses the entered role as a search signal. LinkedIn and other prohibited sources are intentionally not automated.</p><div id="discovery-status" role="status"></div></section>
+            </div>
+            <section class="panel"><div class="panel-head"><div><span class="eyebrow">RECOMMENDED</span><h2>Best current matches</h2></div><button class="button button-quiet" data-view-link="jobs">View all jobs</button></div><div id="recommended-jobs" class="job-list compact"></div></section>
+          </div>
+        </section>
+
+        <section id="jobs" class="view">
+          <div class="section-heading"><div><span class="eyebrow">VERIFIED OPPORTUNITIES</span><h2>Jobs matched to your profile</h2><p class="muted">Only current roles loaded from public official feeds appear here. Scores explain fit; they do not decide for you.</p></div><button id="prepare-selected" class="button button-primary" disabled>Prepare selected <span id="selected-count">0</span></button></div>
+          <section class="filter-panel" aria-label="Job filters">
+            <div class="filter-group"><label>Experience</label><div class="segmented" id="experience-filter"><button data-value="both" class="selected">Both</button><button data-value="entry">Freshers</button><button data-value="experienced">Experienced</button></div></div>
+            <div class="filter-group"><label>Work mode</label><div class="filter-pills" id="work-filter"><button data-value="remote" class="selected">Remote</button><button data-value="hybrid" class="selected">Hybrid</button><button data-value="on-site" class="selected">On-site</button></div></div>
+            <div class="filter-group"><label>Market</label><div class="filter-pills" id="market-filter"><button data-value="india" class="selected">India</button><button data-value="international" class="selected">International</button></div></div>
+            <div class="filter-group search-group"><label for="job-search">Search title, company, skill</label><input id="job-search" placeholder="e.g. data analyst, Python" /></div>
+            <div class="filter-group score-group"><label for="score-filter">Minimum match <output id="score-output">0</output></label><input id="score-filter" type="range" min="0" max="100" value="0" /></div>
+            <button id="clear-filters" class="button button-quiet">Clear filters</button>
+          </section>
+          <div id="jobs-empty" class="empty-state">Upload a resume, then import a public employer board to see matched openings.</div>
+          <div id="jobs-list" class="job-list"></div>
+        </section>
+
+        <section id="applications" class="view">
+          <div class="section-heading"><div><span class="eyebrow">APPLICATION CONTROL CENTER</span><h2>Prepared applications and outcomes</h2><p class="muted">Preparing, selecting, and approving are separate steps. Employer pages remain the final authority.</p></div></div>
+          <div id="applications-empty" class="empty-state">Select one or more jobs, then prepare their truthful application packets.</div>
+          <div id="applications-list" class="application-list"></div>
+        </section>
+
+        <section id="profile" class="view">
+          <div class="section-heading"><div><span class="eyebrow">CANDIDATE PROFILE</span><h2>Review what the agent can use</h2><p class="muted">This is a draft derived from your resume. Correct it before preparing applications; inferred information is never used as an application fact.</p></div></div>
+          <div id="profile-empty" class="empty-state">Upload a resume to create a reviewable profile.</div>
+          <form id="profile-form" class="profile-form" hidden>
+            <section class="panel form-panel"><h3>Contact and career focus</h3><div class="form-grid"><label>Full name<input name="fullName" autocomplete="name" /></label><label>Application email <small>used in prepared application answers; never used to send without your approval</small><input name="email" type="email" autocomplete="email" /></label><label>Phone number<input name="phone" autocomplete="tel" /></label><label>Current location<input name="location" autocomplete="address-level1" placeholder="e.g. Bengaluru, India" /></label><label class="span-two">Professional headline<input name="headline" placeholder="e.g. Entry-level Data Analyst" /></label><label class="span-two">Target roles <small>comma-separated</small><input name="targetRoles" placeholder="Data Analyst, Business Analyst" /></label><label class="span-two">Skills <small>comma-separated; confirm only skills you can truthfully claim</small><input name="skills" placeholder="Python, SQL, Excel" /></label><label>Relevant experience (months)<input name="experienceMonths" type="number" min="0" /></label><label>Work authorisation notes <small>only provide what you want considered</small><input name="authorization" placeholder="e.g. India: authorised; US: requires sponsorship" /></label></div><div class="form-actions"><button class="button button-primary" type="submit">Confirm profile</button><span id="profile-save-status" role="status"></span></div></section>
+            <section class="panel form-panel"><h3>Search preferences</h3><div class="form-grid"><label class="span-two">Additional target roles <small>comma-separated</small><input id="preference-roles" placeholder="Optional role targets" /></label><label>Visa sponsorship<select id="preference-sponsorship"><option value="any">Any / unknown</option><option value="available">Published as available</option><option value="unknown">Unknown only</option></select></label><label>Minimum match score<input id="preference-min-score" type="number" min="0" max="100" value="0" /></label></div><div class="form-actions"><button id="save-preferences" class="button button-quiet" type="button">Save preferences</button><span id="preferences-save-status" role="status"></span></div></section>
+          </form>
+        </section>
+      </main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <dialog id="approval-dialog"><form method="dialog" class="dialog-content"><button class="dialog-close" value="cancel" aria-label="Close">×</button><span class="eyebrow">FINAL REVIEW</span><h2 id="approval-title">Approve application</h2><div id="approval-body"></div><p class="approval-warning">Approval is job-specific and expires in 30 minutes. Approval opens the official employer flow; it does not submit automatically.</p><div class="dialog-actions"><button value="cancel" class="button button-quiet">Cancel</button><button id="approve-confirm" value="default" class="button button-primary">I approve this exact packet</button></div></form></dialog>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
