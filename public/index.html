@@ -17,6 +17,7 @@
           <a class="nav-link" href="#jobs" data-view="jobs">Jobs <span id="jobs-count" class="count">0</span></a>
           <a class="nav-link" href="#applications" data-view="applications">Applications <span id="apps-count" class="count">0</span></a>
           <a class="nav-link" href="#profile" data-view="profile">Profile</a>
+          <a class="nav-link" href="#browser-agent" data-view="browser-agent">Browser Agent <span class="count agent-badge">AI</span></a>
         </nav>
         <div class="sidebar-note"><strong>Human-controlled by design</strong><br />Nothing is submitted or emailed without a job-specific approval.</div>
       </aside>
@@ -24,14 +25,15 @@
       <main class="main-content">
         <header class="topbar">
           <div><span class="eyebrow">CAREER WORKSPACE</span><h1 id="page-title">Overview</h1></div>
-          <button class="button button-primary" id="upload-trigger">Upload resume</button>
+          <button type="button" class="button button-primary" id="upload-trigger">Upload resume</button>
           <input id="resume-file" type="file" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown" hidden />
         </header>
 
+        <!-- ── OVERVIEW ─────────────────────────────────────────────── -->
         <section id="overview" class="view active">
           <div id="empty-onboarding" class="onboarding-card">
             <div class="onboarding-art">⌁</div>
-            <div><span class="eyebrow">START HERE</span><h2>Build your career profile from your resume</h2><p>Upload a PDF, DOCX, TXT, or Markdown resume. We extract a reviewable draft; nothing is assumed or sent anywhere.</p><button class="button button-primary" data-upload>Choose resume</button></div>
+            <div><span class="eyebrow">START HERE</span><h2>Build your career profile from your resume</h2><p>Upload a PDF, DOCX, TXT, or Markdown resume. We extract a reviewable draft; nothing is assumed or sent anywhere.</p><button type="button" class="button button-primary" data-upload>Choose resume</button></div>
           </div>
           <div id="overview-content" hidden>
             <section class="stats-grid" aria-label="Career activity">
@@ -41,33 +43,117 @@
               <article class="stat-card"><span>Applications</span><strong id="stat-apps">0</strong><small>tracked end-to-end</small></article>
             </section>
             <div class="two-column">
-              <section class="panel"><div class="panel-head"><div><span class="eyebrow">YOUR PROFILE</span><h2 id="overview-name">Candidate profile</h2></div><button class="button button-quiet" data-view-link="profile">Review profile</button></div><p id="overview-summary" class="muted"></p><div id="profile-warnings" class="warnings"></div><div id="overview-skills" class="chips"></div></section>
-              <section class="panel discover-panel"><span class="eyebrow">LIVE DISCOVERY</span><h2>Find current matching jobs</h2><p class="muted">Start with an automatic current remote-job search based on your confirmed target role. You can also add an employer’s public ATS board for direct official listings.</p><div class="discover-actions"><button id="automatic-discovery" class="button button-primary" type="button">Find matching remote jobs</button><span id="auto-discovery-label" class="field-help"></span></div><form id="discovery-form" class="discover-form"><select id="provider" aria-label="Job board provider"><option value="greenhouse">Greenhouse</option><option value="lever">Lever</option><option value="ashby">Ashby</option><option value="jobicy">Jobicy remote jobs</option></select><input id="board" required placeholder="Public ATS board identifier" aria-label="Source identifier or search term" /><button class="button button-quiet" type="submit">Add source</button></form><p class="field-help">For Greenhouse, Lever, and Ashby, enter an identifier from an employer careers URL—never credentials. Jobicy uses the entered role as a search signal. LinkedIn and other prohibited sources are intentionally not automated.</p><div id="discovery-status" role="status"></div></section>
+              <section class="panel">
+                <div class="panel-head"><div><span class="eyebrow">YOUR PROFILE</span><h2 id="overview-name">Candidate profile</h2></div><button type="button" class="button button-quiet" data-view-link="profile">Review profile</button></div>
+                <p id="overview-summary" class="muted"></p>
+                <div id="profile-warnings" class="warnings"></div>
+                <div id="overview-skills" class="chips"></div>
+              </section>
+              <section class="panel discover-panel">
+                <span class="eyebrow">LIVE DISCOVERY</span>
+                <h2>Find current matching jobs</h2>
+                <p class="muted">Start with an automatic current remote-job search based on your confirmed target role. You can also add an employer's public ATS board for direct official listings.</p>
+                <div class="discover-actions">
+                  <button id="automatic-discovery" class="button button-primary" type="button">Find matching remote jobs</button>
+                  <button id="web-search-trigger" class="button button-quiet" type="button">Search web (background)</button>
+                  <button id="watch-browser-trigger" class="button button-agent" type="button" title="Opens a real visible browser and searches for your jobs — you can watch it work">
+                    👁 Watch browser search
+                  </button>
+                  <button id="bigtech-search-trigger" class="button button-quiet" type="button">
+                    🏢 Search big tech (Google, Amazon, Meta…)
+                  </button>
+                  <span id="auto-discovery-label" class="field-help"></span>
+                </div>
+
+                <!-- Live search activity log -->
+                <div id="live-log" class="live-log" hidden aria-live="polite" aria-label="Live search activity"></div>
+
+                <div id="web-search-status" role="status"></div>
+                <form id="discovery-form" class="discover-form">
+                  <select id="provider" aria-label="Job board provider">
+                    <option value="greenhouse">Greenhouse</option>
+                    <option value="lever">Lever</option>
+                    <option value="ashby">Ashby</option>
+                    <option value="smartrecruiters">SmartRecruiters</option>
+                    <option value="jobicy">Jobicy remote jobs</option>
+                    <option value="arbeitnow">Arbeitnow (Europe/Remote)</option>
+                    <option value="remotive">Remotive (Remote)</option>
+                    <option value="remoteok">RemoteOK (Remote)</option>
+                  </select>
+                  <input id="board" required placeholder="Public ATS board identifier" aria-label="Source identifier or search term" />
+                  <button class="button button-quiet" type="submit">Add source</button>
+                </form>
+                <p class="field-help">The web search opens a real Chromium browser, searches Bing/DuckDuckGo/Google for your target roles, then reads official Greenhouse/Lever/Ashby/SmartRecruiters boards and employer careers pages. LinkedIn, Naukri, Indeed, Internshala and other platforms whose terms prohibit automation are never scraped.</p>
+                <div id="discovery-status" role="status"></div>
+              </section>
             </div>
-            <section class="panel"><div class="panel-head"><div><span class="eyebrow">RECOMMENDED</span><h2>Best current matches</h2></div><button class="button button-quiet" data-view-link="jobs">View all jobs</button></div><div id="recommended-jobs" class="job-list compact"></div></section>
+            <section class="panel">
+              <div class="panel-head"><div><span class="eyebrow">RECOMMENDED</span><h2>Best current matches</h2></div><button type="button" class="button button-quiet" data-view-link="jobs">View all jobs</button></div>
+              <div id="recommended-jobs" class="job-list compact"></div>
+            </section>
           </div>
         </section>
 
+        <!-- ── JOBS ──────────────────────────────────────────────────── -->
         <section id="jobs" class="view">
-          <div class="section-heading"><div><span class="eyebrow">VERIFIED OPPORTUNITIES</span><h2>Jobs matched to your profile</h2><p class="muted">Only current roles loaded from public official feeds appear here. Scores explain fit; they do not decide for you.</p></div><button id="prepare-selected" class="button button-primary" disabled>Prepare selected <span id="selected-count">0</span></button></div>
+          <div class="section-heading"><div><span class="eyebrow">VERIFIED OPPORTUNITIES</span><h2>Jobs matched to your profile</h2><p class="muted">Listings are refreshed from available sources. Check the posting date, location restrictions and application destination before applying.</p></div><button type="button" id="prepare-selected" class="button button-primary" disabled>Prepare selected <span id="selected-count">0</span></button></div>
           <section class="filter-panel" aria-label="Job filters">
-            <div class="filter-group"><label>Experience</label><div class="segmented" id="experience-filter"><button data-value="both" class="selected">Both</button><button data-value="entry">Freshers</button><button data-value="experienced">Experienced</button></div></div>
-            <div class="filter-group"><label>Work mode</label><div class="filter-pills" id="work-filter"><button data-value="remote" class="selected">Remote</button><button data-value="hybrid" class="selected">Hybrid</button><button data-value="on-site" class="selected">On-site</button></div></div>
-            <div class="filter-group"><label>Market</label><div class="filter-pills" id="market-filter"><button data-value="india" class="selected">India</button><button data-value="international" class="selected">International</button></div></div>
+            <div class="filter-group"><label>Experience</label><div class="segmented" id="experience-filter"><button type="button" data-value="both" class="selected">All</button><button type="button" data-value="entry">Fresher</button><button type="button" data-value="intern">Intern</button><button type="button" data-value="experienced">Experienced</button></div></div>
+            <div class="filter-group"><label>Work mode</label><div class="filter-pills" id="work-filter"><button type="button" data-value="remote" class="selected">Remote</button><button type="button" data-value="hybrid" class="selected">Hybrid</button><button type="button" data-value="on-site" class="selected">On-site</button></div></div>
+            <div class="filter-group"><label>Market</label><div class="filter-pills" id="market-filter"><button type="button" data-value="india" class="selected">India</button><button type="button" data-value="international" class="selected">International</button></div></div>
+            <div class="filter-group"><label>Location scope</label><div class="filter-pills" id="location-scope-filter"><button type="button" data-value="anywhere" class="selected">Anywhere</button><button type="button" data-value="remote-worldwide">Remote: restrictions unclear</button><button type="button" data-value="remote-country">Remote (country-specific)</button></div></div>
+            <div class="filter-group" id="india-state-filter" hidden>
+              <label>Indian State / City</label>
+              <select id="india-state-select" aria-label="Select Indian state or city">
+                <option value="">All India</option>
+                <option value="karnataka">Karnataka (including Bengaluru)</option>
+                <option value="telangana">Telangana (including Hyderabad)</option>
+                <option value="tamil nadu">Tamil Nadu (including Chennai)</option>
+                <option value="maharashtra">Maharashtra (including Mumbai and Pune)</option>
+                <option value="delhi">Delhi / NCR</option>
+                <option value="haryana">Haryana (including Gurugram)</option>
+                <option value="uttar pradesh">Uttar Pradesh (including Noida)</option>
+                <option value="west bengal">West Bengal (including Kolkata)</option>
+                <option value="gujarat">Gujarat (including Ahmedabad)</option>
+                <option value="kerala">Kerala (including Kochi)</option>
+                <option value="andhra pradesh">Andhra Pradesh</option>
+                <option value="odisha">Odisha</option>
+                <option value="rajasthan">Rajasthan</option>
+                <option value="madhya pradesh">Madhya Pradesh</option>
+                <option value="punjab">Punjab</option>
+                <option value="goa">Goa</option>
+                <option value="bangalore">Bengaluru</option>
+                <option value="hyderabad">Hyderabad</option>
+                <option value="chennai">Chennai</option>
+                <option value="mumbai">Mumbai</option>
+                <option value="pune">Pune</option>
+                <option value="gurgaon">Gurugram</option>
+                <option value="noida">Noida</option>
+                <option value="kolkata">Kolkata</option>
+              </select>
+              <input id="india-location-custom" aria-label="Other Indian state or city" placeholder="Or enter another Indian state or city" />
+            </div>
+            <div class="filter-group" id="international-country-filter" hidden>
+              <label>Country</label>
+              <input id="international-country-select" aria-label="Country for onsite jobs" placeholder="e.g. Canada, Germany, UAE" />
+            </div>
             <div class="filter-group search-group"><label for="job-search">Search title, company, skill</label><input id="job-search" placeholder="e.g. data analyst, Python" /></div>
             <div class="filter-group score-group"><label for="score-filter">Minimum match <output id="score-output">0</output></label><input id="score-filter" type="range" min="0" max="100" value="0" /></div>
-            <button id="clear-filters" class="button button-quiet">Clear filters</button>
+            <button type="button" id="search-filtered-jobs" class="button button-primary">Search for more jobs</button>
+            <button type="button" id="clear-filters" class="button button-quiet">Clear filters</button>
           </section>
           <div id="jobs-empty" class="empty-state">Upload a resume, then import a public employer board to see matched openings.</div>
           <div id="jobs-list" class="job-list"></div>
         </section>
 
+        <!-- ── APPLICATIONS ──────────────────────────────────────────── -->
         <section id="applications" class="view">
           <div class="section-heading"><div><span class="eyebrow">APPLICATION CONTROL CENTER</span><h2>Prepared applications and outcomes</h2><p class="muted">Preparing, selecting, and approving are separate steps. Employer pages remain the final authority.</p></div></div>
           <div id="applications-empty" class="empty-state">Select one or more jobs, then prepare their truthful application packets.</div>
           <div id="applications-list" class="application-list"></div>
         </section>
 
+        <!-- ── PROFILE ───────────────────────────────────────────────── -->
         <section id="profile" class="view">
           <div class="section-heading"><div><span class="eyebrow">CANDIDATE PROFILE</span><h2>Review what the agent can use</h2><p class="muted">This is a draft derived from your resume. Correct it before preparing applications; inferred information is never used as an application fact.</p></div></div>
           <div id="profile-empty" class="empty-state">Upload a resume to create a reviewable profile.</div>
@@ -76,10 +162,114 @@
             <section class="panel form-panel"><h3>Search preferences</h3><div class="form-grid"><label class="span-two">Additional target roles <small>comma-separated</small><input id="preference-roles" placeholder="Optional role targets" /></label><label>Visa sponsorship<select id="preference-sponsorship"><option value="any">Any / unknown</option><option value="available">Published as available</option><option value="unknown">Unknown only</option></select></label><label>Minimum match score<input id="preference-min-score" type="number" min="0" max="100" value="0" /></label></div><div class="form-actions"><button id="save-preferences" class="button button-quiet" type="button">Save preferences</button><span id="preferences-save-status" role="status"></span></div></section>
           </form>
         </section>
+
+        <!-- ── BROWSER AGENT ─────────────────────────────────────────── -->
+        <section id="browser-agent" class="view">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">COMPUTER CONTROL AGENT</span>
+              <h2>Browser automation &amp; web scraping</h2>
+              <p class="muted">The agent opens a real Chromium browser on this machine and can navigate, click, type, read pages, and scrape job listings — just like a human would. You are always in control: the agent never submits applications without your explicit approval.</p>
+            </div>
+          </div>
+
+          <div class="agent-grid">
+            <!-- Quick actions -->
+            <section class="panel agent-panel">
+              <h3>Quick actions</h3>
+              <div class="agent-actions">
+                <button type="button" id="agent-watch-search" class="button button-agent full-width">
+                  👁 Watch browser search for my jobs
+                </button>
+                <p class="field-help">Opens a visible Chromium window, searches Bing/DuckDuckGo/Google for your target roles, follows results to official employer boards and careers pages, and imports found jobs. You can watch every step in real time.</p>
+
+                <hr class="divider" />
+
+                <label class="agent-label" for="agent-url-input">Navigate to a URL</label>
+                <div class="agent-row">
+                  <input id="agent-url-input" type="url" placeholder="https://boards.greenhouse.io/stripe" />
+                  <button type="button" id="agent-goto" class="button button-quiet">Go</button>
+                </div>
+
+                <label class="agent-label" for="agent-search-query">Search for jobs on the web</label>
+                <div class="agent-row">
+                  <input id="agent-search-query" placeholder="e.g. Data Analyst jobs India remote" />
+                  <button type="button" id="agent-search-web" class="button button-quiet">Search</button>
+                </div>
+
+                <label class="agent-label" for="agent-type-input">Type into current page</label>
+                <div class="agent-row">
+                  <input id="agent-type-input" placeholder="Text to type…" />
+                  <button type="button" id="agent-type-btn" class="button button-quiet">Type</button>
+                </div>
+
+                <label class="agent-label">Keyboard actions</label>
+                <div class="key-buttons">
+                  <button type="button" class="button button-quiet key-btn" data-key="Enter">↵ Enter</button>
+                  <button type="button" class="button button-quiet key-btn" data-key="Tab">⇥ Tab</button>
+                  <button type="button" class="button button-quiet key-btn" data-key="Escape">Esc</button>
+                  <button type="button" class="button button-quiet key-btn" data-key="ArrowDown">↓</button>
+                  <button type="button" class="button button-quiet key-btn" data-key="ArrowUp">↑</button>
+                </div>
+
+                <label class="agent-label">Scroll</label>
+                <div class="key-buttons">
+                  <button type="button" class="button button-quiet" id="agent-scroll-down">Scroll ↓ 500px</button>
+                  <button type="button" class="button button-quiet" id="agent-scroll-up">Scroll ↑ 500px</button>
+                </div>
+
+                <button type="button" id="agent-screenshot" class="button button-quiet full-width">📷 Take screenshot</button>
+                <button type="button" id="agent-read-page" class="button button-quiet full-width">📄 Read current page</button>
+                <button type="button" id="agent-get-links" class="button button-quiet full-width">🔗 List page links</button>
+                <button type="button" id="agent-close-browser" class="button button-quiet full-width danger-btn">✕ Close browser</button>
+              </div>
+            </section>
+
+            <!-- Output / activity panel -->
+            <section class="panel agent-panel">
+              <div class="agent-output-head">
+                <h3>Agent output</h3>
+                <button type="button" id="agent-clear-output" class="button button-quiet small">Clear</button>
+              </div>
+
+              <!-- Screenshot display -->
+              <div id="agent-screenshot-container" hidden>
+                <img id="agent-screenshot-img" alt="Browser screenshot" />
+              </div>
+
+              <!-- Page text / links output -->
+              <pre id="agent-output" class="agent-output-pre">Agent output will appear here…</pre>
+            </section>
+          </div>
+
+          <!-- Scraped jobs from browser agent -->
+          <section class="panel" id="agent-jobs-panel" hidden>
+            <div class="panel-head">
+              <div><span class="eyebrow">SCRAPED FROM BROWSER</span><h3>Jobs found by the browser agent</h3></div>
+              <button type="button" id="agent-import-jobs" class="button button-primary">Import to job board</button>
+            </div>
+            <div id="agent-jobs-list" class="job-list compact"></div>
+          </section>
+        </section>
       </main>
     </div>
+
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <dialog id="approval-dialog"><form method="dialog" class="dialog-content"><button class="dialog-close" value="cancel" aria-label="Close">×</button><span class="eyebrow">FINAL REVIEW</span><h2 id="approval-title">Approve application</h2><div id="approval-body"></div><p class="approval-warning">Approval is job-specific and expires in 30 minutes. Approval opens the official employer flow; it does not submit automatically.</p><div class="dialog-actions"><button value="cancel" class="button button-quiet">Cancel</button><button id="approve-confirm" value="default" class="button button-primary">I approve this exact packet</button></div></form></dialog>
+
+    <dialog id="approval-dialog">
+      <form method="dialog" class="dialog-content">
+        <button type="submit" class="dialog-close" value="cancel" aria-label="Close">×</button>
+        <span class="eyebrow">FINAL REVIEW</span>
+        <h2 id="approval-title">Approve application</h2>
+        <div id="approval-body"></div>
+        <p class="approval-warning">Approval is job-specific and expires in 30 minutes. Approval opens the official employer flow; it does not submit automatically.</p>
+        <div class="dialog-actions">
+          <button type="submit" value="cancel" class="button button-quiet">Cancel</button>
+          <button type="submit" id="approve-confirm" value="default" class="button button-primary">I approve this exact packet</button>
+        </div>
+      </form>
+    </dialog>
+
     <script type="module" src="/app.js"></script>
   </body>
 </html>

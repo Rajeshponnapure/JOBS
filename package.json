@@ -9,9 +9,14 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
+    "dotenv": "^17.4.2",
     "express": "^5.1.0",
     "mammoth": "^1.10.0",
     "multer": "^2.0.2",
+    "nodemailer": "^10.0.3",
     "pdf-parse": "^2.4.5"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
   }
 }

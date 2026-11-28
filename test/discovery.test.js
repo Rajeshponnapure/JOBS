@@ -40,15 +40,23 @@ describe('Job discovery, freshness, and eligibility', () => {
   before(async () => { server = await startTestServer(); await uploadResume(server.base, RESUME); });
   after(async () => { await server.close(); });
 
-  it('rejects discovery before a profile exists', async () => {
+  it('rejects discovery and web search before a profile exists', async () => {
     await resetStore(server);
     try {
       const { status, data } = await api(server.base, '/api/discovery', { method: 'POST', body: { provider: 'greenhouse', board: 'acme' } });
       assert.equal(status, 400);
       assert.match(data.error, /Upload and review a resume/i);
+      const webSearch = await api(server.base, '/api/web-search', { method: 'POST' });
+      assert.equal(webSearch.status, 400);
+      assert.match(webSearch.data.error, /Upload and review a resume/i);
     } finally {
       await uploadResume(server.base, RESUME);
     }
+  });
+
+  it('reports no web-search run before one happens', async () => {
+    const { data } = await api(server.base, '/api/web-search/status');
+    assert.equal(data.status, null);
   });
 
   it('imports, scores, and verifies jobs from a public board', async () => {
